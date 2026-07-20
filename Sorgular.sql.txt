@@ -1,0 +1,19 @@
+-- EÜTS YOLCU VE HASILAT SİMÜLASYON SCRİPTİ
+-- Bu script, test ortamı için araçları hatlara bağlar ve örnek biniş verileri üretir.
+
+-- 1. Bugünkü karmaşık binişleri sıfırlama
+DELETE FROM Binisler WHERE CAST(BinisZamani AS DATE) = CAST(GETDATE() AS DATE);
+
+-- 2. Araçları İlgili Hatlara Bağlama ve Aktif Etme
+UPDATE Araclar SET AktifHatID = (SELECT MAX(HatID) FROM Hatlar WHERE HatKodu = '401'), AktifMi = 1 WHERE Plaka = '34 AS 0401';
+UPDATE Araclar SET AktifHatID = (SELECT MAX(HatID) FROM Hatlar WHERE HatKodu = '500T'), AktifMi = 1 WHERE Plaka = '34 BZ 0500';
+UPDATE Araclar SET AktifHatID = (SELECT MAX(HatID) FROM Hatlar WHERE HatKodu = '130A'), AktifMi = 1 WHERE Plaka = '34 KD 0130';
+
+-- 3. Örnek Yolcu Binişleri Üretme (Simülasyon)
+DECLARE @Bugun DATETIME = CAST(GETDATE() AS DATE);
+DECLARE @Sabah DATETIME = DATEADD(HOUR, 6, @Bugun);
+
+-- 500T Hattına biniş ekleme
+INSERT INTO Binisler (HatID, AracID, KartNumarasi, KartTipID, ValidatorID, BinisZamani, AlinanUcret)
+SELECT TOP 420 a.AktifHatID, a.AracID, '0001000100010002', 1, 1, DATEADD(MINUTE, ABS(CHECKSUM(NEWID()) % 1020), @Sabah), 17.50
+FROM Araclar a CROSS JOIN sys.all_objects WHERE a.Plaka = '34 BZ 0500';
