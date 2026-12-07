@@ -10,6 +10,13 @@ namespace EutsYonetimPaneli.API.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
+        private readonly IConfiguration _config;
+
+        public AuthController(IConfiguration configuration)
+        {
+            _config = configuration;
+        }
+
         // React'ten gelecek giriş bilgileri için basit bir model
         public class LoginModel
         {
@@ -20,15 +27,23 @@ namespace EutsYonetimPaneli.API.Controllers
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginModel login)
         {
-            // Basitlik adına Admin şifresini burada kontrol ediyoruz. 
-            // (İleride bunu Dapper ile Kullanicilar tablosundan çekebilirsin)
-            if (login.Username == "admin" && login.Password == "euts2026")
+            // Giriş bilgileri ve JWT anahtarı koda yazılmaz; ortam değişkeni veya user-secrets ile verilir:
+            // Auth__Username, Auth__Password, Auth__JwtKey (en az 32 karakter)
+            var adminUser = _config["Auth:Username"];
+            var adminPass = _config["Auth:Password"];
+            var jwtKey = _config["Auth:JwtKey"];
+
+            if (string.IsNullOrEmpty(adminUser) || string.IsNullOrEmpty(adminPass) || string.IsNullOrEmpty(jwtKey) || jwtKey.Length < 32)
+            {
+                return StatusCode(500, new { Mesaj = "Sunucuda giriş ayarları yapılmamış (Auth:Username, Auth:Password, Auth:JwtKey)." });
+            }
+
+            if (login.Username == adminUser && login.Password == adminPass)
             {
                 // Şifre doğruysa Token üretiyoruz
                 var tokenHandler = new JwtSecurityTokenHandler();
 
-                // Güvenlik anahtarı (Gerçek projelerde appsettings.json'da tutulur, şimdilik burada)
-                var key = Encoding.ASCII.GetBytes("EUTS_Cok_Gizli_Ve_Uzun_Bir_Guvenlik_Anahtari_2026");
+                var key = Encoding.UTF8.GetBytes(jwtKey);
 
                 var tokenDescriptor = new SecurityTokenDescriptor
                 {
