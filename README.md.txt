@@ -32,4 +32,21 @@ Bu proje, toplu taşıma araçlarının günlük biniş, hasılat, yoğunluk ve 
 1. Terminalde `Frontend` klasörüne girin.
 2. `npm install` komutu ile paketleri yükleyin.
 3. `npm run dev` komutu ile arayüzü başlatın.
-4. **Giriş Bilgileri:** Kullanıcı Adı: `admin` | Şifre: `euts2026`
+4. **Giriş Bilgileri:** Depoda tutulmaz. Backend'i çalıştırmadan önce kendi değerlerinle ayarla (bkz. aşağıdaki "Gizli Ayarlar").
+
+### 4. Gizli Ayarlar (giriş bilgisi ve JWT anahtarı)
+Yönetici kullanıcı adı, şifresi ve JWT imza anahtarı koda yazılmaz. `Backend` (API) klasöründe şu iki yoldan biriyle ver:
+
+```bash
+# user-secrets ile
+dotnet user-secrets set "Auth:Username" "<kullanici-adi>"
+dotnet user-secrets set "Auth:Password" "<sifre>"
+dotnet user-secrets set "Auth:JwtKey" "<en-az-32-karakterlik-rastgele-anahtar>"
+```
+
+```bash
+# veya ortam değişkenleriyle
+export Auth__Username="<kullanici-adi>"
+export Auth__Password="<sifre>"
+export Auth__JwtKey="<en-az-32-karakterlik-rastgele-anahtar>"
+```
